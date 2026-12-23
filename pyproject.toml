@@ -1,0 +1,13 @@
+[project]
+name = "notifyone-handler"
+version = "0.1.0"
+requires-python = ">=3.9,<3.10"
+dependencies = [
+    "torpedo",
+    "commonutils",
+    "httpx[http2]==0.23.3",
+]
+
+[tool.uv.sources]
+torpedo = { git = "https://github.com/tata1mg/torpedo", tag = "1.0.0" }
+commonutils = { git = "https://github.com/tata1mg/commonutils", tag = "1.0.0" }
