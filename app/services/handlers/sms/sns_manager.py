@@ -44,19 +44,19 @@ class SnsHandler(Notifier):
             if (
                 response
                 and response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 200
+                and response.get("MessageId")
             ):
-                if response.get("MessageId"):
-                    return Response(
-                        status_code=HTTPStatusCodes.SUCCESS.value,
-                        data={"data": response.get("MessageId")},
-                        event_id=response.get("MessageId"),
-                        meta=response,
-                    )
-                else:
-                    return Response(
-                        status_code=HTTPStatusCodes.BAD_REQUEST.value,
-                        error={"error": response},
-                    )
+                return Response(
+                    status_code=HTTPStatusCodes.SUCCESS.value,
+                    data={"data": response.get("MessageId")},
+                    event_id=response.get("MessageId"),
+                    meta=response,
+                )
+            # Always answer, so that notify() can try the next provider.
+            return Response(
+                status_code=HTTPStatusCodes.BAD_REQUEST.value,
+                error={"error": response},
+            )
         except Exception as e:
             return Response(
                 status_code=HTTPStatusCodes.BAD_REQUEST.value, error={"error": e}
