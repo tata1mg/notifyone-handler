@@ -195,6 +195,9 @@ class AwsSesHandler(Notifier):
             )
         except Exception as err:
             logger.exception("Couldn't send mail using AWS SES %s", err)
+            return http.Response(
+                status_code=400, error={"error": str(err)}, meta=str(err)
+            )
 
     async def _send_email_with_attachments(
         self,

@@ -86,12 +86,18 @@ class SnsTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((response.status_code, response.event_id), (200, "m1"))
         self.assertEqual(mock.await_args.kwargs["phone_number"], "+9199")
 
+    async def test_reply_without_message_id_is_a_failure(self):
+        response, _ = await self.send({"ResponseMetadata": {"HTTPStatusCode": 200}})
+        self.assertEqual(response.status_code, 400)
+
+    async def test_empty_reply_is_a_failure(self):
+        response, _ = await self.send(None)
+        self.assertEqual(response.status_code, 400)
+
     async def test_exception_is_a_failure(self):
         response, _ = await self.send(RuntimeError("down"))
         self.assertEqual(response.status_code, 400)
 
-    # Known bug: a non-200 reply returns None, which crashes notify() and skips failover.
-    @unittest.expectedFailure
     async def test_non_200_reply_is_a_failure(self):
         response, _ = await self.send({"ResponseMetadata": {"HTTPStatusCode": 500}})
         self.assertEqual(response.status_code, 400)
