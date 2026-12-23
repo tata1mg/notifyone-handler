@@ -26,15 +26,17 @@ push_notify_bp = PushBlueprint("notify_push")
 )
 async def notify(request: Request):
     data = request.json
-    to = data.pop("to")
-    message = data.pop("body")
-    log_info = LogRecord(log_id=data.get("notification_log_id"))
+    log_info = LogRecord(log_id=data.pop("notification_log_id", "-1"))
+    push_data = data.pop("push_data", {})
     registration_ids = []
-    for device in data.pop("registered_devices", []):
+    for device in push_data.pop("registered_devices", []):
         registration_ids.append(device.get("register_id"))
 
     provider, response = await PushHandler.notify(
-        to, message, log_info=log_info, **data
+        to=registration_ids,
+        message=push_data.get("body"),
+        log_info=log_info,
+        **push_data,
     )
 
     return json(
