@@ -1,0 +1,34 @@
+name: End-to-end
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-notification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The test lives in the main repo.
+      - uses: actions/checkout@v4
+        with:
+          repository: tata1mg/notifyone
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: under-test
+          persist-credentials: false
+      # This repo's change, against the latest main of the other services.
+      - run: |
+          git submodule update --init --remote notifyone-gateway notifyone-core
+          rm -rf notifyone-handler
+          mv under-test notifyone-handler
+      - run: ./e2e/run.sh
+      - run: docker run --rm notifyone-e2e-handler python3 -m unittest discover -v -s tests/unit -t .
