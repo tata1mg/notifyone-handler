@@ -26,13 +26,10 @@ wa_notify_bp = WhatsappBlueprint("notify_wa")
 )
 async def notify(request: Request):
     data = request.json
-    to = data.pop("to")
-    message = data.pop("message")
     log_info = LogRecord(log_id=data.pop("notification_log_id", "-1"))
+    to = data.pop("mobile")
 
-    provider, response = await WhatsappHandler.notify(
-        to, message, log_info=log_info, **data
-    )
+    provider, response = await WhatsappHandler.notify(to, data, log_info=log_info)
 
     return json(
         {
