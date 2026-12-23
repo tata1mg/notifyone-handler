@@ -1,0 +1,23 @@
+app/routes/whatsapp/notify.py
+  s_5d93b166b91fab::t_3e658924abf2d2 30,32
+tests/unit/test_notify_routes.py
+  s_5d93b166b91fab::t_3e658924abf2d2 1-40
+app/routes/push/notify.py
+  s_5d93b166b91fab::t_3e658924abf2d2 29-30,32,36-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e30ab569b01611378f62651385e008f3a00e73b7",
+  "prompts": {},
+  "sessions": {
+    "s_5d93b166b91fab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dfb0891-f1cc-454d-92e0-24a2f18488e3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Prashant Mishra <prashant.mishra@1mg.com>"
+    }
+  }
+}
