@@ -1,7 +1,5 @@
 from enum import Enum
 
-from commonutils.utils import CustomEnum
-
 X_SHARED_CONTEXT = "X-SHARED-CONTEXT"
 
 
@@ -35,8 +33,12 @@ class HTTPStatusCodes(Enum):
     TIMEOUT_ERROR = 408
 
 
-class Channels(CustomEnum):
+class Channels(Enum):
     EMAIL = "email"
     SMS = "sms"
     PUSH = "push"
     WHATSAPP = "whatsapp"
+
+    @classmethod
+    def get_all_values(cls):
+        return [channel.value for channel in cls]

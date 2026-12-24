@@ -1,17 +1,26 @@
-from torpedo import CONFIG, BaseApiRequest
-from torpedo.constants import HTTPMethod
-
 from app.constants import Channels
+from app.framework import http
+from app.framework.context import request_headers
+from app.framework.exceptions import UpstreamError
+from app.framework.settings import CONFIG
 
 
-class NotifyOneCoreClient(BaseApiRequest):
+class NotifyOneCoreClient:
     """
     notifyone-core service client
     """
 
-    ns_config = CONFIG.config['NOTIFYONE_CORE']
+    ns_config = CONFIG['NOTIFYONE_CORE']
     _host = ns_config['HOST']
     _timeout = ns_config['TIMEOUT']
+
+    @classmethod
+    def _headers(cls) -> dict:
+        headers = request_headers()
+        headers["X-SERVICE-NAME"] = CONFIG.get("NAME", "Unknown")
+        headers["X-SERVICE-VERSION"] = CONFIG.get("HTTP_VERSION", "Unknown")
+        headers["Content-Type"] = "application/json"
+        return headers
 
     @classmethod
     async def get_channel_partners_configurations(cls, channels: list[Channels]):
@@ -21,13 +30,12 @@ class NotifyOneCoreClient(BaseApiRequest):
         It returns default priority, custom priority and gateways for given channels
         """
         path = "/channel_partners/configurations"
-        channels_str = ",".join([ch for ch in channels])
         params = {
-            "channels": channels_str
+            "channels": ",".join([ch for ch in channels])
         }
-        result = await cls.request(
-            HTTPMethod.GET.value,
-            path,
-            query_params=params
+        _, body = await http.request(
+            "GET", cls._host + path, headers=cls._headers(), query_params=params, timeout=cls._timeout
         )
-        return result.data
+        if not body["is_success"]:
+            raise UpstreamError(body["error"], body["status_code"], body.get("meta"))
+        return body["data"]
