@@ -4,7 +4,7 @@ from typing import Dict, Optional
 
 from app.commons import http, time
 from app.commons.logging import types
-from app.pubsub.sqs import APIClientSQS
+from app.framework.sqs import SQSQueue
 from app.services.handlers.notifier import Notifier
 
 
@@ -20,8 +20,8 @@ class SQSLogRecord:
 
 
 class SQSLogger(types.AsyncLogger):
-    def __init__(self, sqs_client: APIClientSQS) -> None:
-        self.sqs_client = sqs_client
+    def __init__(self, sqs_queue: SQSQueue) -> None:
+        self.sqs_queue = sqs_queue
 
     @staticmethod
     def __construct_message(
@@ -52,21 +52,21 @@ class SQSLogger(types.AsyncLogger):
             extras.pop("provider"), extras.pop("response"), extras.pop("status", None)
         )
         message = self.__construct_message(log, sqsrecord, extras)
-        await self.sqs_client.publish_to_sqs(payload=message, batch=False)
+        await self.sqs_queue.send(message)
 
 
 class SQSAioLogger(types.AsyncLoggerContextCreator):
     def __init__(self, config: Dict) -> None:
         self.logger: SQSLogger = None
         self.queue_name = config.get("QUEUE_NAME")
-        self.sqs_client = APIClientSQS(config)
+        self.sqs_queue = SQSQueue(config["SQS"])
 
         self._client_created = False
 
     async def __aenter__(self) -> SQSLogger:
         if not self._client_created:
-            await self.sqs_client.get_sqs_client(self.queue_name)
-            self.logger = SQSLogger(self.sqs_client)
+            await self.sqs_queue.connect(self.queue_name)
+            self.logger = SQSLogger(self.sqs_queue)
             self._client_created = True
 
         return self.logger

@@ -1,12 +1,9 @@
 import asyncio
 from typing import List
 
-from commonutils import BaseSQSWrapper
-from commonutils.handlers.sqs import SQSHandler
-
 from app.commons.logging.sqs import SQSAioLogger
 from app.constants.config import Config
-from app.pubsub.sqs.sms_sqs import APIClientSQS
+from app.framework.sqs import SQSHandler, SQSQueue
 from app.pubsub.sqs_handler.sqs_handler import (EmailSqsHandler,
                                                 PushSqsHandler, SMSSqsHandler,
                                                 WhatsappSqsHandler)
@@ -20,10 +17,10 @@ from app.services.handlers.whatsapp.handler import WhatsappHandler
 class Initialize:
     config = Config.get_config()
     sqs_event_mapping = {
-        "SMS": {"client": APIClientSQS, "handler": SMSSqsHandler},
-        "EMAIL": {"client": APIClientSQS, "handler": EmailSqsHandler},
-        "PUSH": {"client": APIClientSQS, "handler": PushSqsHandler},
-        "WHATSAPP": {"client": APIClientSQS, "handler": WhatsappSqsHandler},
+        "SMS": SMSSqsHandler,
+        "EMAIL": EmailSqsHandler,
+        "PUSH": PushSqsHandler,
+        "WHATSAPP": WhatsappSqsHandler,
     }
 
     @classmethod
@@ -36,7 +33,7 @@ class Initialize:
         enabled_channels = cls.config.get("ENABLED_CHANNELS")
         if not enabled_channels:
             raise Exception("Enable at least one channel")
-        for channel, callback in cls.sqs_event_mapping.items():
+        for channel, handler_class in cls.sqs_event_mapping.items():
             if channel not in enabled_channels:
                 continue
             sqs = cls.config.get("SQS", {})
@@ -46,24 +43,22 @@ class Initialize:
             queue_name = channel_config.get("QUEUE_NAME")
             subscribers_count = channel_config.get("SUBSCRIBERS_COUNT", 1)
 
-            sqs_handler = callback.get("handler")()
+            sqs_handler = handler_class()
 
-            subscribers: List[BaseSQSWrapper] = []
+            subscribers: List[SQSQueue] = []
             for _ in range(subscribers_count):
-                sqs_client = callback.get("client")({"SQS": auth})
-                await sqs_client.get_sqs_client(queue_name)
-                subscribers.append(sqs_client)
+                queue = SQSQueue(auth)
+                await queue.connect(queue_name)
+                subscribers.append(queue)
 
             cls.create_subscribers(subscribers, sqs_handler, max_no_of_messages)
 
     @classmethod
     def create_subscribers(
-        cls, subscribers: List[BaseSQSWrapper], handler: SQSHandler, max_messages: int
+        cls, subscribers: List[SQSQueue], handler: SQSHandler, max_messages: int
     ):
         for subscriber in subscribers:
-            asyncio.create_task(
-                subscriber.subscribe_all(handler, max_no_of_messages=max_messages)
-            )
+            asyncio.create_task(subscriber.consume(handler, max_messages))
 
     @classmethod
     def initialize_handlers(cls, logger):
