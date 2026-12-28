@@ -13,14 +13,14 @@ logger = logging.getLogger()
 
 class ChannelPartners:
 
-    _periodic_sync_delay = 5*60
+    # How soon a provider added in the dashboard is used for sends.
+    _periodic_sync_delay = 30
     PROVIDERS_CONFIG = dict()
 
     @classmethod
     async def fetch_channel_partners_configurations_periodically(cls):
         # sleep for cls._sync_delay seconds
         await asyncio.shield(asyncio.sleep(cls._periodic_sync_delay))
-        logger.info('Fetching CPs configurations after {} seconds'.format(cls._periodic_sync_delay))
         try:
             # refresh configuration
             await cls.refresh_cp_configurations()
