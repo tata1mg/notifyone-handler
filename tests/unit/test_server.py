@@ -72,6 +72,8 @@ class CoreClientTest(unittest.IsolatedAsyncioTestCase):
         modules.start()
         self.addCleanup(modules.stop)
         from app.framework import http
+        # Other tests may have imported it already, with the settings from config.json.
+        sys.modules.pop("app.service_clients.notifyone_core", None)
         from app.service_clients.notifyone_core import NotifyOneCoreClient
         self.client = NotifyOneCoreClient
 

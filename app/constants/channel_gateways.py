@@ -5,6 +5,7 @@ class EmailGateways(Enum):
 
     SPARK_POST = "SPARK_POST"
     AWS_SES = "AWS_SES"
+    SMTP = "SMTP"
 
 
 class SmsGateways(Enum):
