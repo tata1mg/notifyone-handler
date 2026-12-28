@@ -15,13 +15,14 @@ class SesTest(unittest.IsolatedAsyncioTestCase):
         context = handler.session.create_client.return_value
         context.__aenter__ = AsyncMock(return_value=client, side_effect=connect_error)
         context.__aexit__ = AsyncMock(return_value=False)
-        return await handler.send_notification(
-            "to@example.com", "body", subject="s", reply_to="reply@example.com", sender=SENDER
-        )
+        self.client = client
+        # The arguments are the ones a queued email arrives with.
+        return await handler.send_notification("to@example.com", "body", subject="s", sender=SENDER)
 
     async def test_success_returns_message_id(self):
         response = await self.send({"MessageId": "m1"})
         self.assertEqual((response.status_code, response.event_id), (200, "m1"))
+        self.assertEqual(self.client.send_email.await_args.kwargs["ReplyToAddresses"], ["reply@example.com"])
 
     async def test_send_error_is_a_failure(self):
         response = await self.send(RuntimeError("rejected"))
