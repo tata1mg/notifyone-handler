@@ -1,8 +1,6 @@
 import asyncio
 
-from asyncpg import CharacterNotInRepertoireError
-from torpedo.constants import ListenerEventTypes
-
+from app.constants.constants import ListenerEventTypes
 from app.initialize import Initialize
 from app.services.channel_partners.get_configurations import ChannelPartners
 

@@ -1,10 +1,10 @@
 import json
 
-from commonutils.handlers.sqs import SQSHandler
 from sanic.log import logger
 
 from app.commons.logging.types import LogRecord
 from app.constants.error_messages import JsonDecode
+from app.framework.sqs import SQSHandler
 from app.services.handlers.email.handler import EmailHandler
 from app.services.handlers.push.handler import PushHandler
 from app.services.handlers.sms.handler import SmsHandler

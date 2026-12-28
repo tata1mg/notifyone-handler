@@ -1,6 +1,7 @@
 from sanic_openapi import openapi
-from torpedo import Request, send_response
+from sanic.request import Request
 
+from app.framework.responses import send_response
 from app.pubsub.sqs_handler.sqs_handler import EmailSqsHandler
 from app.routes.email.api_model import EmailTestApiModel
 from app.routes.email.blueprint import EmailBlueprint

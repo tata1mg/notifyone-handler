@@ -1,4 +1,3 @@
-from torpedo.constants import HTTPMethod
 from sanic_openapi import openapi
 
 from app.routes.base_api_model import BaseApiModel, File, OperatorDetails
@@ -8,7 +7,7 @@ class WhatsappNotifyApiModel(BaseApiModel):
 
     _uri = "/notify"
     _name = "notify_whatsapp"
-    _method = HTTPMethod.POST.value
+    _method = "post"
     _summary = "API to send out whatsapp notification"
     _description = (
         "This API is used by the notifyone-core to send out the `critical` priority whatsapp notifications. "
@@ -68,7 +67,7 @@ class WhatsappTestApiModel(BaseApiModel):
 
     _uri = "/test"
     _name = "test_whatsapp"
-    _method = HTTPMethod.POST.value
+    _method = "post"
     _summary = "API to send out whatsapp notification using SQS subscription code"
     _description = (
         "This API can be used to send out whatsapp notification using the SQS subscribe code. "

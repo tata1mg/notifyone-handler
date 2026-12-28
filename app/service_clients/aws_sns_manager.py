@@ -1,16 +1,20 @@
-from commonutils import BaseSNSWrapper
+from app.framework.aws import create_client
 
 
 class AWSSNSManager:
 
     _config = None
-    _sns_wrapper = None
+    _client = None
 
     @classmethod
     def initialize(cls, config):
         cls._config = config
-        cls._sns_wrapper = BaseSNSWrapper({"SNS": config})
+        cls._client = None
 
     @classmethod
     async def send_sms(cls, phone_number, message, message_attributes):
-        return await cls._sns_wrapper.publish_sms(message, phone_number, message_attributes=message_attributes)
+        if not cls._client:
+            cls._client = await create_client("sns", cls._config)
+        return await cls._client.publish(
+            PhoneNumber=phone_number, Message=message, MessageAttributes=message_attributes
+        )

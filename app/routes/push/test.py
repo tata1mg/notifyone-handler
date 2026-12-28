@@ -1,6 +1,7 @@
 from sanic_openapi import openapi
-from torpedo import Request, send_response
+from sanic.request import Request
 
+from app.framework.responses import send_response
 from app.pubsub.sqs_handler.sqs_handler import PushSqsHandler
 from app.routes.push.api_model import PushTestApiModel
 from app.routes.push.blueprint import PushBlueprint

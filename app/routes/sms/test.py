@@ -1,6 +1,7 @@
 from sanic_openapi import openapi
-from torpedo import Request, send_response
+from sanic.request import Request
 
+from app.framework.responses import send_response
 from app.pubsub.sqs_handler.sqs_handler import SMSSqsHandler
 from app.routes.sms.api_model import SmsTestApiModel
 from app.routes.sms.blueprint import SmsBlueprint

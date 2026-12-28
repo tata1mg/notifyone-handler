@@ -1,9 +1,9 @@
 from typing import Optional
 
 from aiohttp import ClientSession, TCPConnector
-from torpedo.exceptions import HTTPRequestException
 
 from app.constants import HTTPStatusCodes
+from app.exceptions.exceptions import HTTPRequestException
 from app.utils import json_dumps
 
 

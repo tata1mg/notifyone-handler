@@ -12,7 +12,7 @@ sms/email/push/whatsapp etc.) in the NotifyOne project.
 
 ### Tech Stack 
 * **Python** - version 3.9.10
-* **Framework** - [torpedo](https://github.com/tata1mg/torpedo) [ A lightweight wrapper around the open source [Sanic](https://sanic.dev/en/) framework ]
+* **Framework** - [Sanic](https://sanic.dev/en/)
 
 ### Tools & Technologies
 

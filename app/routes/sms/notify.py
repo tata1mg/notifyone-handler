@@ -1,6 +1,7 @@
 from sanic_openapi import openapi
-from torpedo import Request, send_response
+from sanic.request import Request
 
+from app.framework.responses import send_response
 from app.commons.logging.types import LogRecord
 from app.routes.sms.api_model import SmsNotifyApiModel
 from app.routes.sms.blueprint import SmsBlueprint

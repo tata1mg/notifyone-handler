@@ -1,6 +1,6 @@
-from commonutils.handlers.sqs import SQSHandler
-from torpedo import Request
+from sanic.request import Request
 
+from app.framework.sqs import SQSHandler
 from app.utils import json_dumps
 
 
