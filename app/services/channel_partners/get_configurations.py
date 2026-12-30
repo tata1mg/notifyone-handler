@@ -3,6 +3,7 @@ import logging
 
 from app.constants import Channels
 from app.services.handlers.email.handler import EmailHandler
+from app.services.handlers.slack.handler import SlackHandler
 from app.services.handlers.sms.handler import SmsHandler
 from app.services.handlers.push.handler import PushHandler
 from app.services.handlers.whatsapp.handler import WhatsappHandler
@@ -44,6 +45,7 @@ class ChannelPartners:
         SmsHandler.update_configuration(sms_configuration)
         PushHandler.update_configuration(push_configuration)
         WhatsappHandler.update_configuration(whatsapp_configuration)
+        SlackHandler.update_configuration(configurations[Channels.SLACK.value])
 
     @classmethod
     async def get_channel_partners_configurations(cls, channels: list[Channels]):

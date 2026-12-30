@@ -21,6 +21,11 @@ class PushGateways(Enum):
     APNS = "APNS"
 
 
+class SlackGateways(Enum):
+
+    SLACK = "SLACK"
+
+
 class WhatsAppGateways(Enum):
 
     INTERAKT = "INTERAKT"
