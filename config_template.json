@@ -30,6 +30,11 @@
         "QUEUE_NAME": "stag-ns_whatsapp_event_notification",
         "MAX_MESSAGE": 5,
         "SUBSCRIBERS_COUNT": 2
+      },
+      "SLACK": {
+        "QUEUE_NAME": "stag-ns_slack_event_notification",
+        "MAX_MESSAGE": 5,
+        "SUBSCRIBERS_COUNT": 2
       }
     }
   },
@@ -56,7 +61,8 @@
     "SMS",
     "EMAIL",
     "PUSH",
-    "WHATSAPP"
+    "WHATSAPP",
+    "SLACK"
   ],
   "NOTIFYONE_CORE": {
     "HOST": "http://localhost:9402",

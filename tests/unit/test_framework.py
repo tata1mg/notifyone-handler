@@ -92,7 +92,7 @@ class ErrorsAndResponsesTest(unittest.TestCase):
         self.assertEqual(json.loads(response.body), {"data": {}, "is_success": True, "status_code": 400})
 
     def test_channel_values(self):
-        self.assertEqual(Channels.get_all_values(), ["email", "sms", "push", "whatsapp"])
+        self.assertEqual(Channels.get_all_values(), ["email", "sms", "push", "whatsapp", "slack"])
 
 
 class LogsTest(unittest.TestCase):

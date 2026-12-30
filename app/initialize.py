@@ -5,11 +5,13 @@ from app.commons.logging.sqs import SQSAioLogger
 from app.constants.config import Config
 from app.framework.sqs import SQSHandler, SQSQueue
 from app.pubsub.sqs_handler.sqs_handler import (EmailSqsHandler,
-                                                PushSqsHandler, SMSSqsHandler,
+                                                PushSqsHandler, SlackSqsHandler,
+                                                SMSSqsHandler,
                                                 WhatsappSqsHandler)
 from app.service_clients.callback_handler import CallbackLogger
 from app.services.handlers.email.handler import EmailHandler
 from app.services.handlers.push.handler import PushHandler
+from app.services.handlers.slack.handler import SlackHandler
 from app.services.handlers.sms.handler import SmsHandler
 from app.services.handlers.whatsapp.handler import WhatsappHandler
 
@@ -21,6 +23,7 @@ class Initialize:
         "EMAIL": EmailSqsHandler,
         "PUSH": PushSqsHandler,
         "WHATSAPP": WhatsappSqsHandler,
+        "SLACK": SlackSqsHandler,
     }
 
     @classmethod
@@ -66,6 +69,7 @@ class Initialize:
         EmailHandler.initialize(log=logger)
         PushHandler.initialize(log=logger)
         WhatsappHandler.initialize(log=logger)
+        SlackHandler.initialize(log=logger)
 
     @classmethod
     def initialize_callback_logger(cls, logger):

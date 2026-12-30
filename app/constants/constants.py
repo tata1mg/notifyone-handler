@@ -38,6 +38,7 @@ class Channels(Enum):
     SMS = "sms"
     PUSH = "push"
     WHATSAPP = "whatsapp"
+    SLACK = "slack"
 
     @classmethod
     def get_all_values(cls):

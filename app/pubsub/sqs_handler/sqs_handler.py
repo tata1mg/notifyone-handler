@@ -7,6 +7,7 @@ from app.constants.error_messages import JsonDecode
 from app.framework.sqs import SQSHandler
 from app.services.handlers.email.handler import EmailHandler
 from app.services.handlers.push.handler import PushHandler
+from app.services.handlers.slack.handler import SlackHandler
 from app.services.handlers.sms.handler import SmsHandler
 from app.services.handlers.whatsapp.handler import WhatsappHandler
 
@@ -23,6 +24,21 @@ class SMSSqsHandler(SQSHandler):
         message = data.pop("message")
         log_info = LogRecord(log_id=data.pop("notification_log_id", "-1"))
         return await SmsHandler.notify(to, message, log_info=log_info, **data)
+
+
+class SlackSqsHandler(SQSHandler):
+    @classmethod
+    async def handle_event(cls, data):
+        try:
+            data = json.loads(data)
+        except json.JSONDecodeError as err:
+            logger.info(JsonDecode.DECODE.value.format(err))
+            raise err
+
+        to = data.pop("to")
+        message = data.pop("message")
+        log_info = LogRecord(log_id=data.pop("notification_log_id", "-1"))
+        return await SlackHandler.notify(to, message, log_info=log_info, **data)
 
 
 class EmailSqsHandler(SQSHandler):
